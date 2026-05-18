@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار تفاعلي شامل: أحكام الزكاة واقتصادياتها</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap');
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body { 
+            font-family: 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif; 
+            background-color: #f0f4f8; 
+            color: #2d3748; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 20px;
+        }
+        
+        /* The main container holding everything */
+        .main-container {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 700px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Individual screens inside the container */
+        .screen-section {
+            padding: 40px;
+            display: none; /* hidden by default */
+        }
+
+        /* Only the start screen is visible initially */
+        #start-screen {
+            display: block;
+            text-align: center;
+        }
+
+        #result-screen {
+            text-align: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 { 
+            color: #2b6cb0; 
+            font-size: 28px; 
+            margin: 0 0 10px 0;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e2e8f0;
+            border-radius: 8px;
+            height: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #3182ce;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .question-box {
+            min-height: 250px;
+        }
+
+        .question-text { 
+            font-size: 22px; 
+            margin-bottom: 25px; 
+            font-weight: 700; 
+            line-height: 1.5;
+            color: #2d3748;
+        }
+
+        .options-grid { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+        }
+
+        .option-btn { 
+            background-color: #f7fafc; 
+            border: 2px solid #e2e8f0; 
+            border-radius: 10px; 
+            padding: 16px 20px; 
+            font-size: 17px; 
+            cursor: pointer; 
+            transition: all 0.2s ease; 
+            text-align: right; 
+            font-family: inherit; 
+            font-weight: 500;
+            color: #4a5568;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn::before {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e0;
+            margin-left: 15px;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not(:disabled) { 
+            background-color: #ebf8ff; 
+            border-color: #90cdf4; 
+        }
+
+        .option-btn.correct { 
+            background-color: #f0fff4; 
+            border-color: #48bb78; 
+            color: #22543d;
+        }
+
+        .option-btn.correct::before {
+            background-color: #48bb78;
+            border-color: #48bb78;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");
+            background-size: 70%;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .option-btn.wrong { 
+            background-color: #fff5f5; 
+            border-color: #f56565; 
+            color: #742a2a;
+        }
+
+        .option-btn.wrong::before {
+            background-color: #f56565;
+            border-color: #f56565;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/%3E%3C/svg%3E");
+            background-size: 70%;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .option-btn:disabled { 
+            cursor: not-allowed; 
+            opacity: 0.8;
+        }
+
+        .footer { 
+            margin-top: 30px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-top: 1px solid #e2e8f0;
+            padding-top: 20px;
+        }
+
+        .score-text { 
+            font-size: 16px; 
+            font-weight: 700; 
+            color: #a0aec0; 
+        }
+
+        .action-btn { 
+            background-color: #3182ce; 
+            color: white; 
+            border: none; 
+            border-radius: 8px; 
+            padding: 14px 30px; 
+            font-size: 16px; 
+            cursor: pointer; 
+            transition: background 0.3s, transform 0.1s; 
+            font-family: inherit; 
+            font-weight: 700;
+            box-shadow: 0 4px 6px rgba(49, 130, 206, 0.2);
+            display: inline-block;
+        }
+
+        .action-btn:hover { 
+            background-color: #2b6cb0; 
+            transform: translateY(-2px);
+        }
+
+        #next-btn { display: none; }
+
+        .result-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        #result-screen h2 { 
+            color: #2d3748; 
+            font-size: 32px; 
+            margin-bottom: 10px;
+        }
+
+        .result-score {
+            font-size: 24px;
+            font-weight: 700;
+            color: #3182ce;
+            margin: 20px 0;
+            padding: 20px;
+            background: #ebf8ff;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .action-btn.success { background-color: #48bb78; box-shadow: 0 4px 6px rgba(72, 187, 120, 0.2); }
+        .action-btn.success:hover { background-color: #38a169; }
+        
+        .action-btn.outline { background-color: transparent; color: #4a5568; border: 2px solid #cbd5e0; box-shadow: none; }
+        .action-btn.outline:hover { background-color: #f7fafc; border-color: #a0aec0; }
+
+        /* Feedback text */
+        .feedback-text {
+            margin-top: 15px;
+            font-size: 15px;
+            font-weight: bold;
+            display: none;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .feedback-text.success { background-color: #f0fff4; color: #276749; display: block; }
+        .feedback-text.error { background-color: #fff5f5; color: #9b2c2c; display: block; }
+
+        .select-dropdown {
+            padding: 12px 20px;
+            font-size: 18px;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            width: 100%;
+            max-width: 300px;
+            margin: 20px auto;
+            font-family: inherit;
+            display: block;
+            background: #f7fafc;
+            color: #2d3748;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        
+        .select-dropdown:focus {
+            border-color: #3182ce;
+        }
+
+        .buttons-group {
+            display: flex; 
+            justify-content: center; 
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* Responsive Design for Mobile Devices */
+        @media (max-width: 600px) {
+            .screen-section {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .question-text {
+                font-size: 19px;
+            }
+            
+            .option-btn {
+                padding: 14px 15px;
+                font-size: 15px;
+            }
+
+            .footer {
+                flex-direction: column;
+                gap: 15px;
+                align-items: stretch;
+            }
+
+            .score-text {
+                text-align: center;
+                order: -1; /* Puts the counter above the button on mobile */
+            }
+            
+            .action-btn {
+                width: 100%;
+            }
+
+            .buttons-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Main Container -->
+    <div class="main-container">
+
+        <!-- Start Screen -->
+        <div class="screen-section" id="start-screen">
+            <div class="header">
+                <h1>اختبار أحكام الزكاة الشامل</h1>
+                <div class="subtitle">يحتوي بنك الأسئلة على 70 سؤالاً مستمدة من المقررات المعتمدة</div>
+            </div>
+            
+            <div>
+                <label for="num-questions" style="font-size: 17px; font-weight: 700; display: block; margin-bottom: 5px; color: #4a5568;">كم عدد الأسئلة التي ترغب في الإجابة عليها؟</label>
+                <select id="num-questions" class="select-dropdown">
+                    <!-- Options populated by JS -->
+                </select>
+            </div>
+            
+            <button class="action-btn" style="padding: 15px 50px; font-size: 18px; margin-top: 15px;" onclick="startQuiz()">ابدأ الاختبار الآن</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div class="screen-section" id="quiz-screen">
+            <div class="header" style="margin-bottom: 20px;">
+                <h1 style="font-size: 22px;">اختبار أحكام الزكاة</h1>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+
+            <div class="question-box">
+                <div class="question-text" id="question-text">جاري تحميل السؤال...</div>
+                <div class="options-grid" id="options-grid">
+                    <!-- Options injected via JS -->
+                </div>
+                <div id="feedback" class="feedback-text"></div>
+            </div>
+
+            <div class="footer">
+                <span class="score-text" id="question-counter">السؤال 1</span>
+                <button class="action-btn" id="next-btn" onclick="handleNextButton()">السؤال التالي</button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div class="screen-section" id="result-screen">
+            <div class="result-icon" id="result-emoji">🏆</div>
+            <h2 id="result-title">اكتمل الاختبار!</h2>
+            <div class="result-score">
+                حصلت على <span id="final-score">0</span> من <span id="total-questions">15</span> إجابة صحيحة
+            </div>
+            <p id="result-message" style="color: #4a5568; font-size: 17px; margin-bottom: 30px; line-height: 1.6;"></p>
+            
+            <div class="buttons-group">
+                <button class="action-btn success" onclick="startQuiz()">إعادة الاختبار بنفس العدد</button>
+                <button class="action-btn outline" onclick="returnHome()">العودة للرئيسية</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const allQuestions = [{"question": "متى فُرضت الزكاة على المسلمين؟", "options": [{"text": "السنة الثانية من الهجرة", "correct": true}, {"text": "السنة الأولى من الهجرة", "correct": false}, {"text": "السنة الثالثة من الهجرة", "correct": false}, {"text": "السنة الخامسة من الهجرة", "correct": false}]}, {"question": "ما هو نصاب الذهب الخالص الذي تجب فيه الزكاة؟", "options": [{"text": "85 جرامًا (بواقع 20 مثقالاً)", "correct": true}, {"text": "595 جرامًا (بواقع 200 درهم)", "correct": false}, {"text": "95 جرامًا", "correct": false}, {"text": "200 جرامًا", "correct": false}]}, {"question": "ما هو المقدار الواجب إخراجه في زكاة الزروع والثمار إذا سُقيت بماء المطر دون كلفة؟", "options": [{"text": "العُشر (10%)", "correct": true}, {"text": "نصف العُشر (5%)", "correct": false}, {"text": "ربع العُشر (2.5%)", "correct": false}, {"text": "ثلاثة أرباع العُشر (7.5%)", "correct": false}]}, {"question": "هل تجب الزكاة في الفواكه والخضروات وفقاً لمذهب الجمهور؟", "options": [{"text": "لا تجب الزكاة في الفواكه والخضروات", "correct": true}, {"text": "تجب إذا بلغت النصاب المحدد", "correct": false}, {"text": "تجب فيها الزكاة مطلقاً", "correct": false}, {"text": "تجب إذا كانت مخصصة للتجارة فقط", "correct": false}]}, {"question": "ما هو العدد الذي يبدأ عنده نصاب البقر لتجب فيه الزكاة؟", "options": [{"text": "يبدأ من 30", "correct": true}, {"text": "يبدأ من 40", "correct": false}, {"text": "يبدأ من 25", "correct": false}, {"text": "يبدأ من 5", "correct": false}]}, {"question": "ما هو المقدار الواجب إخراجه زكاةً لمن يملك من 25 إلى 35 من الإبل؟", "options": [{"text": "بنت مخاض (وهي أنثى إبل أتمت سنة)", "correct": true}, {"text": "بنت لبون (أتمت سنتين)", "correct": false}, {"text": "حقة (أتمت ثلاث سنوات)", "correct": false}, {"text": "جذعة (أتمت أربع سنوات)", "correct": false}]}, {"question": "ما هو الحكم الفقهي لمن منع الزكاة جاحدًا لوجوبها وهو يعلم؟", "options": [{"text": "يكفر (وقد نُقل الإجماع على ذلك)", "correct": true}, {"text": "لا يكفر وتؤخذ منه بالقوة", "correct": false}, {"text": "يعتبر عاصياً ومرتكباً لكبيرة فقط", "correct": false}, {"text": "يعزر ولا يكفر", "correct": false}]}, {"question": "ما هو المقدار الواجب إخراجه زكاةً لمن يملك غنماً يتراوح عددها بين 121 إلى 200 شاة؟", "options": [{"text": "شاتان", "correct": true}, {"text": "شاة واحدة", "correct": false}, {"text": "ثلاث شياه", "correct": false}, {"text": "أربع شياه", "correct": false}]}, {"question": "من هم 'الغارمون' الذين يستحقون الزكاة؟", "options": [{"text": "الغارم لإصلاح ذات البين، والغارم لنفسه في أمر مباح وعجز", "correct": true}, {"text": "من يتحمل دَيناً للعب القمار والمحرمات", "correct": false}, {"text": "المدينون القادرون على السداد ولكنهم يماطلون", "correct": false}, {"text": "المسافرون الذين انقطعت بهم السبل", "correct": false}]}, {"question": "متى يكون وقت الوجوب الفعلي لأداء زكاة الزروع والثمار وفقاً للقرآن الكريم؟", "options": [{"text": "يوم الحصاد", "correct": true}, {"text": "عند بدوّ الصلاح", "correct": false}, {"text": "بعد مرور حول (سنة هجرية) كاملة", "correct": false}, {"text": "عند بيع المحصول في السوق", "correct": false}]}, {"question": "ما هو الحكم الفقهي لمن منع الزكاة جاهلًا بوجوبها (كحديث العهد بالإسلام)؟", "options": [{"text": "لا يكفر، ولكن يُعرَّف بحكمها", "correct": true}, {"text": "يكفر ويخرج من الملة", "correct": false}, {"text": "يُعزر بالسجن مباشرة", "correct": false}, {"text": "تؤخذ منه مضاعفة كعقوبة", "correct": false}]}, {"question": "هل يجوز دفع أموال الزكاة للأصول والفروع (كالآباء والأبناء)؟", "options": [{"text": "لا يجوز إعطاء الزكاة للأصول والفروع", "correct": true}, {"text": "يجوز مطلقاً وبدون شروط", "correct": false}, {"text": "يجوز للأبناء دون الآباء", "correct": false}, {"text": "يجوز إذا كانت زكاة فطر فقط", "correct": false}]}, {"question": "ما هو النصاب الذي تجب فيه زكاة الغنم؟", "options": [{"text": "يبدأ نصاب الغنم من 40 شاة", "correct": true}, {"text": "يبدأ نصاب الغنم من 30 شاة", "correct": false}, {"text": "يبدأ نصاب الغنم من 50 شاة", "correct": false}, {"text": "يبدأ نصاب الغنم من 120 شاة", "correct": false}]}, {"question": "ما هو المقدار الواجب إخراجه زكاةً لمن يملك غنماً يتراوح عددها بين 40 إلى 120 شاة؟", "options": [{"text": "شاة واحدة", "correct": true}, {"text": "شاتان", "correct": false}, {"text": "ثلاث شياه", "correct": false}, {"text": "أربع شياه", "correct": false}]}, {"question": "ما هو شرط 'السوم' لوجوب زكاة بهيمة الأنعام؟", "options": [{"text": "أن ترعى في الكلأ المباح معظم العام", "correct": true}, {"text": "أن تُعلف بنفقة من صاحبها معظم العام", "correct": false}, {"text": "أن تكون مخصصة للعمل والحرث", "correct": false}, {"text": "أن تكون معدة للتجارة والبيع", "correct": false}]}, {"question": "هل تجب الزكاة في مال الصبي والمجنون وفقاً لقول جمهور الفقهاء؟", "options": [{"text": "نعم، تجب الزكاة في مال الصبي والمجنون", "correct": true}, {"text": "لا تجب الزكاة فيهما لعدم التكليف", "correct": false}, {"text": "تجب في مال الصبي دون المجنون", "correct": false}, {"text": "تجب في زكاة الفطر فقط ولا تجب في المال", "correct": false}]}, {"question": "ما هو نصاب الفضة الخالصة الذي تجب فيه الزكاة؟", "options": [{"text": "595 جرامًا (بواقع 200 درهم)", "correct": true}, {"text": "85 جرامًا (بواقع 20 مثقالاً)", "correct": false}, {"text": "200 جرامًا", "correct": false}, {"text": "600 جرامًا", "correct": false}]}, {"question": "ما هي النسبة الواجب إخراجها في زكاة الذهب والفضة والعملات النقدية؟", "options": [{"text": "ربع العُشر (2.5%)", "correct": true}, {"text": "العُشر (10%)", "correct": false}, {"text": "نصف العُشر (5%)", "correct": false}, {"text": "الخُمس (20%)", "correct": false}]}, {"question": "ما هو المقدار الواجب إخراجه في زكاة الزروع والثمار إذا سُقيت بالآلات التي تتطلب كلفة؟", "options": [{"text": "نصف العُشر (5%)", "correct": true}, {"text": "العُشر (10%)", "correct": false}, {"text": "ربع العُشر (2.5%)", "correct": false}, {"text": "ثلاثة أرباع العُشر (7.5%)", "correct": false}]}, {"question": "ما هو المقدار الواجب إخراجه زكاة لمن يملك عدداً من الإبل يتراوح بين 36 إلى 45؟", "options": [{"text": "بنت لبون (أتمت سنتين)", "correct": true}, {"text": "بنت مخاض (أتمت سنة)", "correct": false}, {"text": "حقة (أتمت ثلاث سنوات)", "correct": false}, {"text": "جذعة (أتمت أربع سنوات)", "correct": false}]}, {"question": "من هو 'ابن السبيل' الذي يُعد من مصارف الزكاة الثمانية؟", "options": [{"text": "المسافر المنقطع به في سفره المباح", "correct": true}, {"text": "اليتيم الذي لا عائل له", "correct": false}, {"text": "طالب العلم في بلده", "correct": false}, {"text": "الفقير الذي لا يملك سكناً", "correct": false}]}, {"question": "هل يجوز صرف أموال الزكاة في شراء بيت أو بنائه للفقير وفقاً للقول الراجح؟", "options": [{"text": "لا يجوز، بل يُعطى مقدار ما يستأجر به", "correct": true}, {"text": "يجوز مطلقاً وبدون شروط", "correct": false}, {"text": "يجوز إذا وافق الفقير على ذلك", "correct": false}, {"text": "يجوز من سهم الغارمين فقط", "correct": false}]}, {"question": "كيف تُحفّز فريضة الزكاة أصحاب الأموال على الاستثمار وتمنع ظاهرة الاكتناز؟", "options": [{"text": "بفرض نسبة سنوية مما يدفع لتشغيل المال لئلا ينقص", "correct": true}, {"text": "بفرض ضرائب مضاعفة على الأموال المستثمرة", "correct": false}, {"text": "بمنع الأفراد من التجارة الحرة", "correct": false}, {"text": "عبر إعفاء الأموال المكتنزة من أي التزامات", "correct": false}]}, {"question": "ما هو المقدار الواجب إخراجه زكاة لمن يملك عدداً من البقر يتراوح بين 30 إلى 39؟", "options": [{"text": "تبيع أو تبيعة (أتم سنة)", "correct": true}, {"text": "مسنة (أتمت سنتين)", "correct": false}, {"text": "تبيعان أو تبيعتان", "correct": false}, {"text": "ليس فيها شيء", "correct": false}]}, {"question": "هل تجب الزكاة في ثمار الزيتون وفقاً لمذهب الشافعية والحنابلة؟", "options": [{"text": "لا تجب الزكاة في الزيتون", "correct": true}, {"text": "تجب الزكاة فيه مطلقاً", "correct": false}, {"text": "تجب إذا عُصر زيتاً فقط", "correct": false}, {"text": "تجب إذا سُقي بماء المطر فقط", "correct": false}]}, {"question": "هل يجوز صرف الزكاة لغير المسلمين المنكوبين من الكوارث بسبب فقرهم؟", "options": [{"text": "لا يجوز لمجرد الفقر، ويجوز للتأليف", "correct": true}, {"text": "يجوز مطلقاً لأنهم محتاجون", "correct": false}, {"text": "يجوز إذا كانوا يعيشون في بلاد إسلامية فقط", "correct": false}, {"text": "يجوز صرف زكاة الفطر لهم دون زكاة المال", "correct": false}]}, {"question": "ما هو الفرق الأساسي بين الزكاة والضريبة من حيث الوعاء المالي؟", "options": [{"text": "الزكاة تُفرض على رأس المال والنماء، الضريبة على الربح/الدخل", "correct": true}, {"text": "الزكاة على الربح فقط، الضريبة على رأس المال", "correct": false}, {"text": "كلاهما يُفرضان على رأس المال حصراً", "correct": false}, {"text": "الزكاة اختيارية بينما الضريبة إلزامية", "correct": false}]}, {"question": "ماذا يقصد بمصطلح 'الخُلطة' في زكاة بهيمة الأنعام؟", "options": [{"text": "اجتماع نصابي نوع من الأنعام لمالكين فأكثر وتُعتبر كمال واحد", "correct": true}, {"text": "خلط أنواع مختلفة من الأنعام معاً (إبل وبقر وغنم)", "correct": false}, {"text": "خلط الأنعام السائمة بالمعلوفة", "correct": false}, {"text": "خلط أموال الزكاة بالصدقات التطوعية", "correct": false}]}, {"question": "هل يجوز صرف الزكاة في تسديد فواتير الماء والكهرباء المتراكمة على الفقير؟", "options": [{"text": "نعم يجوز، باعتبارها ديوناً حالة من الحاجات الأساسية", "correct": true}, {"text": "لا يجوز لأنها ليست من الطعام والشراب", "correct": false}, {"text": "يجوز تسديد فواتير المسجد فقط وليس الفقير", "correct": false}, {"text": "يجوز من سهم المؤلفة قلوبهم فقط", "correct": false}]}, {"question": "متى يكون وقت وجوب زكاة الزروع والثمار (لحظة انعقاد الوجوب)؟", "options": [{"text": "عند 'بدوّ الصلاح'", "correct": true}, {"text": "يوم الحصاد والتصفية", "correct": false}, {"text": "بعد مرور حول كامل", "correct": false}, {"text": "عند بيع المحصول واستلام ثمنه", "correct": false}]}, {"question": "ما هو المعنى اللغوي لكلمة 'الزكاة'؟", "options": [{"text": "النماء والزيادة والبركة والطهارة", "correct": true}, {"text": "الاقتطاع والنقصان من المال", "correct": false}, {"text": "الضريبة المالية الإلزامية", "correct": false}, {"text": "المنع والحبس والتجميد", "correct": false}]}, {"question": "كيف عرّف فقهاء الحنفية الزكاة في الاصطلاح؟", "options": [{"text": "تمليك جزء من مال عينه الشارع، من مسلم فقير", "correct": true}, {"text": "إخراج جزء لجهة عامة كالمساجد والمستشفيات", "correct": false}, {"text": "أخذ المال بالقوة من الأغنياء لتوزيعه", "correct": false}, {"text": "الصدقة المطلقة بدون تحديد شروط أو نصاب", "correct": false}]}, {"question": "ما هو الحكم الفقهي لمن امتنع عن أداء الزكاة بُخلاً وشحاً مع إقراره بوجوبها؟", "options": [{"text": "لا يكفر، وهذا باتفاق المذاهب الفقهية الأربعة", "correct": true}, {"text": "يكفر ويخرج من ملة الإسلام", "correct": false}, {"text": "يعتبر مرتداً ويُطبق عليه حد الردة", "correct": false}, {"text": "يُعفى عنه لجهله ولا يؤخذ منه المال", "correct": false}]}, {"question": "هل يجوز إعطاء الزكاة للزوجة؟", "options": [{"text": "لا يجوز للمسلم أن يعطي الزكاة لزوجته بالإجماع", "correct": true}, {"text": "يجوز إذا كانت فقيرة ومحتاجة", "correct": false}, {"text": "يجوز بإذن الحاكم أو القاضي", "correct": false}, {"text": "يجوز إعطاؤها من زكاة الفطر فقط", "correct": false}]}, {"question": "ما هو التعريف الدقيق للمسكين الذي يستحق الزكاة؟", "options": [{"text": "الذي يجد أكثر الكفاية أو نصفها", "correct": true}, {"text": "الذي لا يجد شيئاً البتة", "correct": false}, {"text": "الذي يملك النصاب ولكن عليه ديون", "correct": false}, {"text": "الذي فقد مسكنه في كارثة طبيعية", "correct": false}]}, {"question": "هل يجوز دفع الزكاة لموظفي المؤسسات الحكومية الذين يتقاضون رواتب من الدولة (كعاملين عليها)؟", "options": [{"text": "لا يستحقون؛ لأنهم استوفوا أجرة عملهم من بيت المال", "correct": true}, {"text": "يجوز إعطاؤهم كمكافأة تشجيعية من الزكاة", "correct": false}, {"text": "يجوز إذا طلبوا ذلك لجهدهم الزائد", "correct": false}, {"text": "يجوز دفع نصف راتبهم من الزكاة", "correct": false}]}, {"question": "ما هو الرأي الفقهي الراجح في معالجة البطالة لدى الفقير صاحب الحرفة وفقاً للشافعية؟", "options": [{"text": "يُعطى ما يشتري به ورشة كاملة بأدواتها", "correct": true}, {"text": "يُعطى قوت يومه وشهره فقط", "correct": false}, {"text": "يُعطى مبلغاً نقدياً ليتاجر به في غير حرفته", "correct": false}, {"text": "يُسقط عنه وجوب أداء أي رسوم أو ضرائب", "correct": false}]}, {"question": "كيف تساهم فريضة الزكاة اقتصادياً في محاربة ظاهرة اكتناز الأموال؟", "options": [{"text": "جعل 'تكلفة الفرصة البديلة' للاكتناز مرتفعة جداً (2.5%)", "correct": true}, {"text": "منع الأفراد من التملك الخاص تماماً", "correct": false}, {"text": "تخفيض أسعار السلع الأساسية في السوق", "correct": false}, {"text": "تسهيل استيراد السلع الكمالية من الخارج", "correct": false}]}, {"question": "ما هو الفرق بين الزكاة والضريبة الوضعية من حيث تكاليف الجباية؟", "options": [{"text": "الزكاة لا تأكل نفقات الجباية مقداراً كبيراً مقارنة بالضريبة", "correct": true}, {"text": "تكاليف جباية الزكاة أعلى بكثير من الضريبة", "correct": false}, {"text": "لا توجد أي تكاليف مادية لجباية الزكاة", "correct": false}, {"text": "كلاهما يتساوى تماماً في نسبة نفقات الجباية", "correct": false}]}, {"question": "متى تجب الزكاة في العملات الورقية والمعدنية المعاصرة؟", "options": [{"text": "إذا بلغت قيمتها عشرين مثقال ذهب أو مائتي درهم فضة وحال الحول", "correct": true}, {"text": "تجب في أي مبلغ زاد عن الحاجة اليومية ولو لم يبلغ النصاب", "correct": false}, {"text": "لا زكاة فيها لأنها ليست ذهباً ولا فضة حقيقية", "correct": false}, {"text": "تجب فيها الزكاة فور استلام الراتب الشهري", "correct": false}]}, {"question": "هل تجب الزكاة في الأنعام العاملة (كالإبل للسقي أو البقر للحرث)؟", "options": [{"text": "لا زكاة فيها تشجيعًا على العمل والإنتاج", "correct": true}, {"text": "تجب فيها الزكاة كاملة كغيرها من الأنعام", "correct": false}, {"text": "تجب فيها نصف الزكاة الواجبة تخفيفاً", "correct": false}, {"text": "تُعامل معاملة عروض التجارة وتُقوّم بالمال", "correct": false}]}, {"question": "ما هو المقدار الواجب إخراجه زكاة لمن يملك عدداً من الإبل يتراوح بين 61 إلى 75؟", "options": [{"text": "جذعة (وهي أنثى إبل أتمت أربع سنوات)", "correct": true}, {"text": "حقة (وهي أنثى إبل أتمت ثلاث سنوات)", "correct": false}, {"text": "بنت لبون (أنثى إتمت سنتين)", "correct": false}, {"text": "شاتان", "correct": false}]}, {"question": "ما هو المقدار الواجب إخراجه زكاة لمن يملك عدداً من البقر يتراوح بين 60 إلى 69؟", "options": [{"text": "تبيعان أو تبيعتان", "correct": true}, {"text": "مسنة وتبيع", "correct": false}, {"text": "مسنة واحدة", "correct": false}, {"text": "ثلاثة أتبعة", "correct": false}]}, {"question": "ما هو المقدار الواجب إخراجه زكاة لمن يملك غنماً يتراوح عددها بين 400 إلى 499 شاة؟", "options": [{"text": "أربع شياه", "correct": true}, {"text": "ثلاث شياه", "correct": false}, {"text": "خمس شياه", "correct": false}, {"text": "شاة واحدة عن كل 50 شاة", "correct": false}]}, {"question": "هل تجب الزكاة في العروض غير المعدة للتجارة (أموال القنية للاستعمال الشخصي)؟", "options": [{"text": "لا زكاة في العروض التي لم تعد للتجارة", "correct": true}, {"text": "تجب إذا بلغت قيمتها النصاب وحال الحول", "correct": false}, {"text": "تجب بنسبة 2.5% مهما كان استخدامها", "correct": false}, {"text": "تجب إذا كانت مقتنيات فارهة وغالية الثمن", "correct": false}]}, {"question": "ما هي النسبة الواجب إخراجها من زكاة الزروع إذا سُقيت بماء المطر والآلات معاً بنسب متساوية؟", "options": [{"text": "ثلاثة أرباع العُشر (7.5%)", "correct": true}, {"text": "العُشر (10%)", "correct": false}, {"text": "نصف العُشر (5%)", "correct": false}, {"text": "ربع العُشر (2.5%)", "correct": false}]}, {"question": "ما هو الوقت الذي تنعقد فيه المطالبة بالأداء الفعلي وإخراج زكاة الزروع؟", "options": [{"text": "يوم الحصاد والتصفية والجفاف", "correct": true}, {"text": "عند بدوّ الصلاح ونضج الثمار", "correct": false}, {"text": "بعد مرور حول (سنة كاملة) من الزراعة", "correct": false}, {"text": "في شهر رمضان المبارك من كل عام", "correct": false}]}, {"question": "هل تجب الزكاة فيما يُستخرج من البحر كاللؤلؤ والمرجان والأسماك؟", "options": [{"text": "لا زكاة في المستخرج من البحر", "correct": true}, {"text": "تُزكى كعروض تجارة مطلقاً بمجرد خروجها", "correct": false}, {"text": "تُزكى زكاة الزروع بنسبة 10%", "correct": false}, {"text": "يجب فيها ربع العُشر (2.5%) فور اصطيادها", "correct": false}]}, {"question": "هل يجوز صرف أموال الزكاة في علاج وتطبيب المسلمين الجدد؟", "options": [{"text": "نعم الراجح جوازه عند الحاجة إلى تأليفهم", "correct": true}, {"text": "لا يجوز لأنهم ليسوا ضمن الأصناف الثمانية", "correct": false}, {"text": "يجوز ذلك من مصرف 'في الرقاب' فقط", "correct": false}, {"text": "يجوز دفع زكاة الفطر لهم فقط وليس زكاة المال", "correct": false}]}, {"question": "ما هو شرط 'المُلك التام' لوجوب الزكاة في المال؟", "options": [{"text": "أن يتصرف في المال باختياره وفوائده حاصلة له", "correct": true}, {"text": "أن يمتلك عقاراً أو أرضاً مسجلة باسمه", "correct": false}, {"text": "أن يكون المال وديعة عند شخص آخر لا يستطيع سحبها", "correct": false}, {"text": "أن يملك مالاً لغيره يقوم بتشغيله", "correct": false}]}, {"question": "ما هو المصطلح الذي يعتبر أصدق المصطلحات تعبيراً عن التنمية الاقتصادية في الفكر الإسلامي؟", "options": [{"text": "العمارة والتعمير", "correct": true}, {"text": "التضخم الاقتصادي", "correct": false}, {"text": "الاحتكار السوقي", "correct": false}, {"text": "النمو الرأسمالي", "correct": false}]}, {"question": "هل يجوز إعطاء الزكاة للفقير الذي يملك مسكناً يؤويه وعاجز عن نفقاته؟", "options": [{"text": "نعم يأخذ الصدقة ولا يُكلف ببيع مسكنه", "correct": true}, {"text": "لا، يجب أن يبيع مسكنه ليُصرف على نفسه", "correct": false}, {"text": "لا يُعطى مطلقاً لأنه يُعتبر غنياً بملكه العقار", "correct": false}, {"text": "يُعطى قروضاً حسنة بدلاً من الزكاة", "correct": false}]}, {"question": "من هم 'العاملون عليها' في مصارف الزكاة وفقاً لتعريف الحنابلة؟", "options": [{"text": "السعاة الذين يبعثهم الإمام لأخذ الزكاة كجباتها وكتابها", "correct": true}, {"text": "كل من قام بتوزيع صدقة تطوعية بنفسه", "correct": false}, {"text": "موظفو البنوك التجارية التي تودع فيها الأموال", "correct": false}, {"text": "أئمة المساجد وخطباء الجمعة حصراً", "correct": false}]}, {"question": "ما هو القول الراجح في دخول موظفي المؤسسات الخيرية 'الأهلية' ضمن مصرف 'العاملين عليها'؟", "options": [{"text": "لا يندرجون، بل يُعدون وكلاء والوكيل لا يأخذ من الزكاة", "correct": true}, {"text": "يندرجون مطلقاً ويستحقون سهماً كاملاً", "correct": false}, {"text": "يندرجون إذا كان لهم راتب ثابت من الجمعية", "correct": false}, {"text": "يندرجون إذا أذن لهم المتبرع بذلك صراحة", "correct": false}]}, {"question": "هل يجوز دفع أموال الزكاة لتزويد المؤسسات 'الأهلية' بأثاث ومصروفات إدارية؟", "options": [{"text": "لا يجوز؛ لعدم تحقق وصف 'العاملين عليها' فيمن يعمل بها", "correct": true}, {"text": "يجوز لتوسعة نشاط الجمعية", "correct": false}, {"text": "يجوز في حالة الحاجة الماسة فقط", "correct": false}, {"text": "يجوز بشرط إرجاع المبلغ لاحقاً للزكاة", "correct": false}]}, {"question": "هل يجوز صرف الزكاة لإنشاء دور رعاية اجتماعية ببلاد غير إسلامية (كمؤلفة قلوبهم)؟", "options": [{"text": "لا يجوز إذا ذهبت للتكاليف لعدم تحقق شرط 'التمليك'", "correct": true}, {"text": "يجوز مطلقاً لنشر صورة حسنة عن الإسلام", "correct": false}, {"text": "يجوز إذا كانت الدار مخصصة للأيتام فقط", "correct": false}, {"text": "يجوز إذا كانت تابعة لمركز تعليمي إسلامي", "correct": false}]}, {"question": "هل يجوز صرف أموال الزكاة لعلاج وتطبيب المسلمين الجدد؟", "options": [{"text": "نعم يجوز تأليفاً لقلوبهم وتثبيتاً لهم على الإسلام", "correct": true}, {"text": "لا يجوز لأنهم ليسوا فقراء بالضرورة", "correct": false}, {"text": "يجوز ذلك من مصرف الغارمين حصراً", "correct": false}, {"text": "يجوز من مصرف ابن السبيل فقط", "correct": false}]}, {"question": "ما هو المقدار الذي يُعطى للفقير صاحب الحرفة لمعالجة بطالته وفقاً للحنابلة؟", "options": [{"text": "يُعطى ما يشتري به آلات حرفته حتى يستقل بكسبه", "correct": true}, {"text": "يُعطى ما يكفيه لقوت شهر واحد فقط", "correct": false}, {"text": "يُمنع من الزكاة لأنه قادر على العمل", "correct": false}, {"text": "يُعطى مبلغاً نقدياً مقطوعاً ولا يُشترى له آلات", "correct": false}]}, {"question": "كيف تؤثر الزكاة على 'مضاعف الاستهلاك' اقتصادياً؟", "options": [{"text": "بنقل القوة الشرائية من الأغنياء للفقراء ذوي الميل الحدي المرتفع للاستهلاك", "correct": true}, {"text": "بتشجيع استيراد الكماليات والسلع الترفيهية", "correct": false}, {"text": "بخفض الطلب الكلي الفعال في السوق", "correct": false}, {"text": "بتقليل الضرائب عن كبار المستثمرين", "correct": false}]}, {"question": "هل يجوز استخدام أموال الزكاة لتمويل برامج التدريب المهني للعاطلين؟", "options": [{"text": "نعم؛ لأن تمليك المهارة شرط لنجاح تمليك الآلة", "correct": true}, {"text": "لا؛ لأنها لا تعتبر تمليكاً مادياً للفقير", "correct": false}, {"text": "لا؛ فهذه من مهام الدولة عبر الضرائب حصراً", "correct": false}, {"text": "يجوز من أموال زكاة الفطر فقط", "correct": false}]}, {"question": "كيف تساهم الزكاة في تخفيف العبء عن الميزانية العامة للدولة؟", "options": [{"text": "بتوفير بديل يغطي جزءاً من نفقات الضمان الاجتماعي والرعاية", "correct": true}, {"text": "بدفع رواتب كبار المسؤولين في الدولة", "correct": false}, {"text": "بتمويل مشاريع البنية التحتية الأساسية كالسجون", "correct": false}, {"text": "بتسديد القروض الخارجية وفوائدها الربوية", "correct": false}]}, {"question": "ما هو التوجه الذي يركز عليه ديوان الزكاة بالسودان لمعالجة البطالة؟", "options": [{"text": "المشروعات الجماعية وتمليك وسائل الإنتاج لمجموعات الشباب", "correct": true}, {"text": "إعطاء رواتب شهرية نقدية للعاطلين عن العمل", "correct": false}, {"text": "توزيع سلال غذائية فقط في المواسم", "correct": false}, {"text": "توظيف العاطلين كجباة للزكاة في المدن", "correct": false}]}, {"question": "ما هو الفرق بين ضريبة الدخل والزكاة إذا انخفضت أرباح المؤسسات للصفر؟", "options": [{"text": "تظل الزكاة رقماً موجباً (لأنها على رأس المال)، بينما قد تنعدم الضريبة", "correct": true}, {"text": "تنعدم حصيلتهما معاً لعدم وجود أرباح", "correct": false}, {"text": "تزيد قيمة الضريبة تلقائياً لتعويض النقص", "correct": false}, {"text": "تُلغى الزكاة في تلك السنة وتؤجل للعام القادم", "correct": false}]}, {"question": "من هو الإمام الذي نقل الإجماع على أن زكاة الذهب تجب في 20 مثقالاً والفضة 200 درهم؟", "options": [{"text": "الإمام ابن المنذر رحمه الله", "correct": true}, {"text": "الإمام الشافعي رحمه الله", "correct": false}, {"text": "الإمام أبو حنيفة رحمه الله", "correct": false}, {"text": "الإمام ابن قدامة رحمه الله", "correct": false}]}, {"question": "على ماذا يتوقف الحكم بوجوب الزكاة في العملات الرقمية المعاصرة؟", "options": [{"text": "يتوقف على ثمنها وملكيتها", "correct": true}, {"text": "لا زكاة فيها لأنها عملات وهمية لا وجود لها", "correct": false}, {"text": "تُزكى كعروض التجارة مطلقاً دون شروط", "correct": false}, {"text": "تجب فيها الزكاة بنسبة 10% كالمعادن", "correct": false}]}, {"question": "ما هو شرط 'السوم' الذي يجب توفره لتجب الزكاة في بهيمة الأنعام؟", "options": [{"text": "أن تكون سائمة ترعى في الكلأ المباح معظم العام", "correct": true}, {"text": "أن تُعلف بنفقة خاصة من المالك معظم العام", "correct": false}, {"text": "أن تكون مخصصة للعمل والحرث في المزرعة", "correct": false}, {"text": "أن يتم سقيها بالماء يومياً دون انقطاع", "correct": false}]}, {"question": "في 'الخلطة'، هل يُشترط أن يبلغ مال كل شريك نصاباً مستقلاً؟", "options": [{"text": "لا يُشترط، بل إذا بلغ المجموع نصاباً وجبت الزكاة", "correct": true}, {"text": "نعم يُشترط بلوغ كل منهما نصاباً مستقلاً", "correct": false}, {"text": "يُشترط أن يكون الشركاء من الأقارب حصراً", "correct": false}, {"text": "تُلغى الخلطة ويُزكى كل مال منفرداً دائماً", "correct": false}]}, {"question": "ما هي الأمور التي يجب أن تشترك فيها الأنعام لتحقق شروط 'الخلطة' عند الجمهور؟", "options": [{"text": "الاشتراك في المراح، والمشرب، والفحل", "correct": true}, {"text": "أن تكون من نفس اللون والنوع الدقيق", "correct": false}, {"text": "أن يملكها شخص واحد ويسجلها باسمه", "correct": false}, {"text": "أن تكون جميعها بنفس العمر والوزن", "correct": false}]}, {"question": "ما هي اللحظة التي ينعقد فيها وجوب الزكاة في ذمة المزارع؟", "options": [{"text": "عند 'بدوّ الصلاح' ونضج الثمار", "correct": true}, {"text": "يوم الحصاد وجمع الغلة", "correct": false}, {"text": "بعد مرور حول (سنة كاملة) على الزراعة", "correct": false}, {"text": "عند بيع المحصول في السوق واستلام المال", "correct": false}]}, {"question": "ما الحكمة التشريعية من عدم اشتراط 'الحول' في زكاة الزروع؟", "options": [{"text": "مراعاة لطبيعة الزراعة، فالأرض قد تعطي غلتين أو أكثر في العام", "correct": true}, {"text": "لأن المحاصيل الزراعية سريعة التلف ولا تدوم", "correct": false}, {"text": "لأن قيمتها المادية قليلة مقارنة بالذهب والفضة", "correct": false}, {"text": "لتخفيف العبء عن سعاة الزكاة وجباتها", "correct": false}]}];
+
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // Initialize App
+        document.addEventListener("DOMContentLoaded", () => {
+            const select = document.getElementById('num-questions');
+            select.innerHTML = '';
+            for(let i = 5; i <= 70; i += 5) {
+                let opt = document.createElement('option');
+                opt.value = i;
+                opt.innerText = i + " سؤالاً";
+                if(i === 15) opt.selected = true;
+                select.appendChild(opt);
+            }
+        });
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function showScreen(screenId) {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('quiz-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'none';
+            document.getElementById(screenId).style.display = 'block';
+        }
+
+        function startQuiz() {
+            const numToSelect = parseInt(document.getElementById('num-questions').value);
+            currentQuestions = shuffleArray(allQuestions).slice(0, numToSelect);
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            showScreen('quiz-screen');
+            loadQuestion();
+        }
+
+        function returnHome() {
+            showScreen('start-screen');
+        }
+
+        function loadQuestion() {
+            resetState();
+            const currentQ = currentQuestions[currentQuestionIndex];
+            document.getElementById('question-text').innerText = currentQ.question;
+            document.getElementById('question-counter').innerText = `السؤال ${currentQuestionIndex + 1} من ${currentQuestions.length}`;
+            
+            const progressPercentage = ((currentQuestionIndex) / currentQuestions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercentage}%`;
+
+            const shuffledOptions = shuffleArray(currentQ.options);
+            const optionsGrid = document.getElementById('options-grid');
+
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.innerText = option.text;
+                button.classList.add('option-btn');
+                button.addEventListener('click', () => selectAnswer(button, option.correct));
+                optionsGrid.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            const nextBtn = document.getElementById('next-btn');
+            const feedbackEl = document.getElementById('feedback');
+            const optionsGrid = document.getElementById('options-grid');
+            
+            nextBtn.style.display = 'none';
+            feedbackEl.className = 'feedback-text';
+            feedbackEl.style.display = 'none';
+            while (optionsGrid.firstChild) {
+                optionsGrid.removeChild(optionsGrid.firstChild);
+            }
+        }
+
+        function selectAnswer(selectedButton, isCorrect) {
+            const buttons = document.getElementById('options-grid').querySelectorAll('.option-btn');
+            const feedbackEl = document.getElementById('feedback');
+            const nextBtn = document.getElementById('next-btn');
+            
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                selectedButton.classList.add('correct');
+                score++;
+                feedbackEl.innerText = "إجابة صحيحة! أحسنت.";
+                feedbackEl.className = 'feedback-text success';
+            } else {
+                selectedButton.classList.add('wrong');
+                feedbackEl.innerText = "إجابة خاطئة.";
+                feedbackEl.className = 'feedback-text error';
+                
+                buttons.forEach(btn => {
+                    const currentQ = currentQuestions[currentQuestionIndex];
+                    const correctOption = currentQ.options.find(opt => opt.correct);
+                    if (btn.innerText === correctOption.text) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+            
+            nextBtn.style.display = 'block';
+            if (currentQuestionIndex === currentQuestions.length - 1) {
+                nextBtn.innerText = 'عرض النتيجة';
+            } else {
+                nextBtn.innerText = 'السؤال التالي';
+            }
+        }
+
+        function handleNextButton() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < currentQuestions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            showScreen('result-screen');
+            
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('total-questions').innerText = currentQuestions.length;
+            
+            const percentage = (score / currentQuestions.length) * 100;
+            const messageEl = document.getElementById('result-message');
+            const titleEl = document.getElementById('result-title');
+            const emojiEl = document.getElementById('result-emoji');
+            
+            if (percentage >= 90) {
+                titleEl.innerText = "ممتاز جداً!";
+                messageEl.innerText = "لديك حصيلة علمية ممتازة في أحكام الزكاة وفقهها.";
+                emojiEl.innerText = "🌟";
+            } else if (percentage >= 70) {
+                titleEl.innerText = "جيد جداً!";
+                messageEl.innerText = "معلوماتك جيدة، ولكن يمكنك مراجعة بعض الأحكام الدقيقة.";
+                emojiEl.innerText = "👍";
+            } else {
+                titleEl.innerText = "يحتاج إلى مراجعة";
+                messageEl.innerText = "ننصحك بمراجعة مقرر أحكام الزكاة لتعزيز معلوماتك الفقهية.";
+                emojiEl.innerText = "📚";
+            }
+        }
+    </script>
+</body>
+</html>
